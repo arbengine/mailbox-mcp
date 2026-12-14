@@ -74,7 +74,7 @@ Postcards are priced by quantity, with both sides in full color, card stock and 
 | `send_text_letter` | Mail a letter written as plain text. Goes through `send_outbound_mail` with the same approval, caps and proof. |
 | `list_postcard_templates` | Browse postcard examples by keyword, or open one by `template_id` for its editable `draft_fields`. No order and no AI call. |
 | `design_postcard` | Prepare editable postcard `draft_fields` for a template and size. An optional brief asks for suggested wording. No recipient data, saved order or charge. |
-| `estimate_batch_mail` | Price a batch of postcards (from 1 piece), letters, flyers or pamphlets (from 10), up to 10,000 pieces, before any file exists. Printing and USPS postage included. |
+| `estimate_batch_mail` | Price a batch of postcards, from 1 to 10,000, before any file exists. Printing and USPS postage included. |
 | `create_batch_mail` | Create a batch draft from a `postcard_design` or a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by a link to an Excel, CSV, TSV or text file. Nothing is charged; the exact price comes back with `links.proof`. |
 | `get_batch_mail_proof` | A one-hour link to a proof PDF: the template as it prints, then the address label for one recipient at its real size, for the person who checks the batch. |
 | `confirm_batch_mail` | Pay for a draft from prepaid credits once and queue it for printing. The key's approval and daily-piece policies apply; `max_cost_cents` refuses before any debit. |
@@ -203,7 +203,7 @@ Prepare editable postcard `draft_fields` for a template and size. An optional br
 
 ### `estimate_batch_mail`
 
-Price a batch of postcards (from 1 piece), letters, flyers or pamphlets (from 10), up to 10,000 pieces, before any file exists. Printing and USPS postage included.
+Price a batch of postcards, from 1 to 10,000, before any file exists. Printing and USPS postage included.
 
 ### `create_batch_mail`
 

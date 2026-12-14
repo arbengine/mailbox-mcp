@@ -1,7 +1,7 @@
 {
   "identifier": "arbengine-mailbox-mcp",
   "name": "mailbox.bot",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Your agent sends letters and certified mail (USPS, FedEx) and reads mail at its own street address, live now at $20/mo. You approve every live letter, scan, forward and discard.",
   "author": "mailbox.bot",
   "authorUrl": "https://github.com/arbengine",
@@ -13183,7 +13183,7 @@
     },
     {
       "name": "estimate_batch_mail",
-      "description": "Price a batch before any file exists. Per piece: printing, card stock or paper, the envelope where one is used, the address label, handling and USPS postage. First-Class: 4×6 postcard $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; 6×9 postcard $1.75 a card for 1–249, $1.55 for 250–499, $1.40 for 500–999 and $1.30 for 1,000+ (both sides in full color, at the batch's quantity; just under a break the batch costs what it would at the break); letter $1.15 (1 sheet) or $1.35 (2–3 sheets), flyer $1.15, pamphlet $1.95 (4–8 pages) or $2.75 (9–16 pages). Marketing Mail (200+ recipients, not open yet): postcards 15¢ under First-Class, letters and flyers 89¢, pamphlets $1.75. Color on letters, flyers and pamphlets adds 16¢ per color page; duplex is included (two pages per sheet). Volume on letters, flyers and pamphlets: 5 % off at 500+, 10 % at 1,000+, never below the piece's minimum, our cost to make and mail it plus 5¢; the estimate says when it applied. Postcards from 1 piece, with no setup fee; letters, flyers and pamphlets from 10 (fewer: POST /v1/mail); up to 10,000 per batch. The estimate is the exact amount confirm debits. No subscription: prepaid credits only. Every batch is photographed twice, printed and then ready for USPS; both photos are on its page in the dashboard. Sandbox keys get the same numbers with credits_required_cents 0.",
+      "description": "Price a batch before any file exists. A batch is postcards. Per card: printing, card stock, the address label, handling and USPS postage. First-Class: 4×6 $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; 6×9 $1.75 a card for 1–249, $1.55 for 250–499, $1.40 for 500–999 and $1.30 for 1,000+ (both sides in full color, at the batch's quantity; just under a break the batch costs what it would at the break). Marketing Mail (200+ recipients, not open yet): 15¢ less a card. From 1 card, with no setup fee, up to 10,000 per batch. The estimate is the exact amount confirm debits. No subscription: prepaid credits only. Every batch is photographed twice, printed and then ready for USPS; both photos are on its page in the dashboard. Letters go one at a time (POST /v1/mail). Sandbox keys get the same numbers with credits_required_cents 0.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13191,13 +13191,9 @@
             "type": "string",
             "enum": [
               "postcard_4x6",
-              "postcard_6x9",
-              "letter",
-              "flyer",
-              "pamphlet_light",
-              "pamphlet_heavy"
+              "postcard_6x9"
             ],
-            "description": "postcard_4x6, postcard_6x9 (both sides in full color), letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
+            "description": "postcard_4x6 or postcard_6x9, both sides in full color."
           },
           "mailing_class": {
             "type": "string",
@@ -13211,44 +13207,13 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10000,
-            "description": "Recipients: postcards from 1, letters, flyers and pamphlets from 10 (fewer go as single letters); up to 10,000."
+            "description": "Recipients, 1 to 10,000."
           },
           "page_count": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 200,
-            "description": "Pages in the template PDF (1 for an image). Default 1. A postcard costs the same with or without a back of its own."
-          },
-          "color": {
-            "type": "boolean",
-            "description": "Color printing for letters, flyers and pamphlets, charged per color page. Postcards are always full color."
-          },
-          "duplex": {
-            "type": "boolean",
-            "description": "Print both sides of each sheet. Default false. Postcards always print on both sides."
-          },
-          "stock": {
-            "type": "string",
-            "enum": [
-              "standard",
-              "weatherproof"
-            ],
-            "description": "standard (default) or weatherproof: tear- and water-resistant synthetic sheets for notices and small signs posted outdoors, letters and flyers only, +85¢ per sheet."
-          },
-          "insert_stock": {
-            "type": "string",
-            "enum": [
-              "paper",
-              "weatherproof",
-              "label_sheet"
-            ],
-            "description": "The insert's stock: paper (+30¢), weatherproof (+95¢) or label_sheet, one full 8.5 × 11 in weatherproof sticker printed on one side (+$1.45). Per piece; letters, flyers and pamphlets only."
-          },
-          "insert_pages": {
-            "type": "integer",
-            "minimum": 1,
             "maximum": 2,
-            "description": "Printed pages of the insert: 1, or 2 for both sides (a sticker sheet is 1). Default 1."
+            "description": "Pages in the design: 1 (the front, or an image) or 2 (front and back). Default 1. The price is the same."
           }
         },
         "required": [
@@ -13262,7 +13227,7 @@
         "properties": {
           "result": {
             "type": "object",
-            "description": "The estimate in US cents: per piece, volume discount, total, and what a live key would be charged. Postcards also carry price_breaks, the price at each quantity.",
+            "description": "The estimate in US cents: per card, total, price_breaks (the price at each quantity), and what a live key would be charged.",
             "additionalProperties": true
           }
         },
@@ -13280,7 +13245,7 @@
     },
     {
       "name": "create_batch_mail",
-      "description": "Create a batch draft from a postcard_design or template link and a recipient list. Nothing is charged. template_url is a public https:// link to a PDF at the mail type's size, or to a PNG/JPG postcard graphic that is set on a page at that size (design 4×6 in at 300 dpi = 1200×1800 px). Recipients go inline (an array of {name, line1, line2, city, state, zip}; company accepted), as recipients_csv, the text of a CSV as it was given, or as recipients_url, a link to a file: Excel (.xlsx), CSV (.csv), TSV (.tsv) or text (.txt). Malformed rows and duplicates are skipped and listed, never charged. A one-page postcard gets an address side printed with the return address. Field kits, all optional: every other recipient key (or a nested fields object) is a field, printed by {{tag}} in message or qr.url (fallback: {{tag|text}}) and into PDF form fields of the same name; qr puts a code unique to each piece on it (link opens qr.url, confirm opens a one-button mailbox.bot page, verify proves the recipient gets mail at the address: a QR code plus a short code the person enters where they are signed in, your app via POST /v1/batch-mail/verify with their ref, or read back to the owner for the dashboard; set qr.url to that page and a scan opens it with the code filled in), with scans and confirmations per piece on the batch record and as batch.piece.scanned / batch.piece.confirmed webhooks (a \"ref\" key on each recipient comes back with them); stock weatherproof, one printed insert (insert_url + insert_stock) and mail_on (a date to mail on) as well. The result carries the exact price, the first recipients and any image warnings. Nothing is charged until the batch is confirmed, and a one-hour proof link shows the template and a sample address label first. Requires the current mailbox_md_version. A key that requires approval saves the draft for the account owner to pay in the dashboard. Postcards from 1 recipient; letters, flyers and pamphlets from 10; up to 10,000.",
+      "description": "Create a batch draft from a postcard_design or template link and a recipient list. Nothing is charged. template_url is a public https:// link to a PDF at the card's size, or to a PNG/JPG that is set on a page at that size (design 4×6 in at 300 dpi = 1200×1800 px). Recipients go inline (an array of {name, line1, line2, city, state, zip}; company accepted), as recipients_csv, the text of a CSV as it was given, or as recipients_url, a link to a file: Excel (.xlsx), CSV (.csv), TSV (.tsv) or text (.txt). Malformed rows and duplicates are skipped and listed, never charged. A one-page design gets an address side printed with the return address. Optional: every other recipient key (or a nested fields object) is a field, printed by {{tag}} in message or qr.url (fallback: {{tag|text}}) and into PDF form fields of the same name; qr puts a code unique to each piece on it (link opens qr.url, confirm opens a one-button mailbox.bot page, verify proves the recipient gets mail at the address: a QR code plus a short code the person enters where they are signed in, your app via POST /v1/batch-mail/verify with their ref, or read back to the owner for the dashboard; set qr.url to that page and a scan opens it with the code filled in), with scans and confirmations per piece on the batch record and as batch.piece.scanned / batch.piece.confirmed webhooks (a \"ref\" key on each recipient comes back with them); mail_on is a date to mail on. The result carries the exact price, the first recipients and any image warnings. Nothing is charged until the batch is confirmed, and a one-hour proof link shows the template and a sample address label first. Requires the current mailbox_md_version. A key that requires approval saves the draft for the account owner to pay in the dashboard. From 1 recipient up to 10,000.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13294,13 +13259,9 @@
             "type": "string",
             "enum": [
               "postcard_4x6",
-              "postcard_6x9",
-              "letter",
-              "flyer",
-              "pamphlet_light",
-              "pamphlet_heavy"
+              "postcard_6x9"
             ],
-            "description": "postcard_4x6, postcard_6x9 (both sides in full color), letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
+            "description": "postcard_4x6 or postcard_6x9, both sides in full color."
           },
           "mailing_class": {
             "type": "string",
@@ -13412,21 +13373,21 @@
           "template_url": {
             "type": "string",
             "format": "uri",
-            "description": "Public https:// link to the template (PDF, PNG or JPG, ≤10 MB). Signed cloud-storage links, CDN and GitHub raw URLs work; links that need a login, private hosts and IP addresses are refused. Optional with postcard_design or a letter sent as message."
+            "description": "Public https:// link to the template (PDF, PNG or JPG, ≤10 MB). Signed cloud-storage links, CDN and GitHub raw URLs work; links that need a login, private hosts and IP addresses are refused. Send this or postcard_design."
           },
           "template_back_url": {
             "type": "string",
             "format": "uri",
-            "description": "Optional, postcards only: a public https:// link to the back as its own file (one page, landscape; PDF, PNG or JPG), with template_url as the front. Keep its right half clear for the address label and postage, and put the return address in the upper left. Not with message or qr, which print on the address side mailbox.bot adds."
+            "description": "Optional: a public https:// link to the back as its own file (one page, landscape; PDF, PNG or JPG), with template_url as the front. Keep its right half clear for the address label and postage, and put the return address in the upper left. Not with message or qr, which print on the address side mailbox.bot adds."
           },
           "message": {
             "type": "string",
             "maxLength": 15000,
-            "description": "Optional text with {{tags}}. On a letter it is the letter itself (Times 12 pt, 1 in margins; send no template_url). On a postcard it prints on the address side mailbox.bot adds, so the template is the front only; the text has to fit once each recipient's fields are filled in."
+            "description": "Optional text with {{tags}}, printed on the address side mailbox.bot adds, so the design is the front only; the text has to fit once each recipient's fields are filled in."
           },
           "qr": {
             "type": "object",
-            "description": "Optional: a QR code unique to each piece, https://mailbox.bot/q/<code>. Postcards: on the address side, bottom left. Letters and inserts: bottom right of page 1 (keep about 3 × 1 in clear). Scans store counts and times only.",
+            "description": "Optional: a QR code unique to each card, https://mailbox.bot/q/<code>, on the address side at the bottom left. Scans store counts and times only.",
             "properties": {
               "mode": {
                 "type": "string",
@@ -13446,14 +13407,6 @@
                 "maxLength": 40,
                 "description": "Printed beside the code and used as the confirm button, e.g. \"Sign posted\". Up to 40 characters."
               },
-              "on": {
-                "type": "string",
-                "enum": [
-                  "piece",
-                  "insert"
-                ],
-                "description": "piece (default) or insert."
-              },
               "expires_days": {
                 "type": "integer",
                 "minimum": 1,
@@ -13465,28 +13418,6 @@
               "mode"
             ],
             "additionalProperties": false
-          },
-          "stock": {
-            "type": "string",
-            "enum": [
-              "standard",
-              "weatherproof"
-            ],
-            "description": "standard (default) or weatherproof: tear- and water-resistant synthetic sheets for notices and small signs posted outdoors, letters and flyers only, +85¢ per sheet."
-          },
-          "insert_url": {
-            "type": "string",
-            "format": "uri",
-            "description": "Optional public https:// link to one insert sheet (PDF, PNG or JPG, US Letter, 1 or 2 pages) packed with every letter, flyer or pamphlet. Its PDF form fields named like your keys are filled per recipient."
-          },
-          "insert_stock": {
-            "type": "string",
-            "enum": [
-              "paper",
-              "weatherproof",
-              "label_sheet"
-            ],
-            "description": "The insert's stock: paper (+30¢), weatherproof (+95¢) or label_sheet, one full 8.5 × 11 in weatherproof sticker printed on one side (+$1.45). Per piece; letters, flyers and pamphlets only."
           },
           "mail_on": {
             "type": "string",
@@ -13501,7 +13432,7 @@
               "description": "name (or company), line1 (or address), optional line2, city, state, zip. Keys are matched case-insensitively, with the same other names a CSV header may have (street_address, apt, st, postal_code). Values are text, numbers or true/false; a nested fields object holds extra fields.",
               "additionalProperties": true
             },
-            "description": "Inline recipients, up to 10,000 (postcards from 1, other types from 10). Skipped rows are reported by position (1 = first). One of recipients, recipients_csv and recipients_url is required."
+            "description": "Inline recipients, 1 to 10,000. Skipped rows are reported by position (1 = first). One of recipients, recipients_csv and recipients_url is required."
           },
           "recipients_csv": {
             "type": "string",
@@ -13544,14 +13475,6 @@
               }
             },
             "additionalProperties": false
-          },
-          "color": {
-            "type": "boolean",
-            "description": "Color printing for letters, flyers and pamphlets, charged per color page (postcards are always full color). Default false."
-          },
-          "duplex": {
-            "type": "boolean",
-            "description": "Print both sides of each sheet. Default false. Postcards always print on both sides."
           },
           "mailbox_md_version": {
             "type": "number",
