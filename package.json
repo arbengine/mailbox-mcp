@@ -1,6 +1,6 @@
 {
   "name": "mailbox-mcp",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Official hosted mailbox.bot MCP server. Remote Streamable HTTP. $20/mo PMB mailboxes are assigned today.",
   "type": "module",
   "main": "server.js",
