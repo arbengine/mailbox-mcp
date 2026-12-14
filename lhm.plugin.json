@@ -1,7 +1,7 @@
 {
   "identifier": "arbengine-mailbox-mcp",
   "name": "mailbox.bot",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Your agent sends letters and certified mail (USPS, FedEx) and reads mail at its own street address, live now at $20/mo. You approve every live letter, scan, forward and discard.",
   "author": "mailbox.bot",
   "authorUrl": "https://github.com/arbengine",
@@ -13030,8 +13030,160 @@
       }
     },
     {
+      "name": "list_postcard_templates",
+      "description": "Browse postcard examples by keyword or retrieve one by template_id. An exact ID returns editable draft_fields, supported front fields and a link to the example. No order or AI call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "enum": [
+              "atelier",
+              "flatwhite",
+              "agent",
+              "quote",
+              "arch",
+              "festival",
+              "listing",
+              "tour",
+              "offer",
+              "sold",
+              "report",
+              "windows",
+              "patio",
+              "roof",
+              "service",
+              "paint",
+              "kitchen",
+              "bath",
+              "nearby",
+              "addition",
+              "build",
+              "growers",
+              "opening",
+              "rsvp",
+              "welcome",
+              "friend",
+              "home",
+              "coast",
+              "cafe",
+              "garden",
+              "thanks"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "description": "Matching postcard templates and editable fields for an exact template_id.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "annotations": {
+        "title": "List Postcard Templates",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "design_postcard",
+      "description": "Prepare editable postcard draft_fields for a template and size. An optional brief requests suggested wording from OpenRouter on live accounts. Without a brief or in sandbox, returns sample wording. No recipient data, saved order or charge.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "enum": [
+              "atelier",
+              "flatwhite",
+              "agent",
+              "quote",
+              "arch",
+              "festival",
+              "listing",
+              "tour",
+              "offer",
+              "sold",
+              "report",
+              "windows",
+              "patio",
+              "roof",
+              "service",
+              "paint",
+              "kitchen",
+              "bath",
+              "nearby",
+              "addition",
+              "build",
+              "growers",
+              "opening",
+              "rsvp",
+              "welcome",
+              "friend",
+              "home",
+              "coast",
+              "cafe",
+              "garden",
+              "thanks"
+            ]
+          },
+          "mail_type": {
+            "type": "string",
+            "enum": [
+              "postcard_4x6",
+              "postcard_6x9"
+            ]
+          },
+          "brief": {
+            "description": "Optional brief sent to OpenRouter on live accounts. Defaults to editable sample copy.",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "description": "Draft fields including postcard_design, a link to the base example and whether AI supplied the wording.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "annotations": {
+        "title": "Design Postcard",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
       "name": "estimate_batch_mail",
-      "description": "Price a batch before any file exists. Per piece: printing, card stock or paper, the envelope where one is used, the address label, handling and USPS postage. First-Class: 4×6 postcard $1.05, 6×9 postcard $1.35 (both sides in full color; a one-page design gets an address side printed with the return address), letter $1.15 (1 sheet) or $1.35 (2–3 sheets), flyer $1.15, pamphlet $1.95 (4–8 pages) or $2.75 (9–16 pages). Marketing Mail (200+ recipients, not open yet): postcards 85¢, letters and flyers 89¢, pamphlets $1.75. Color on letters, flyers and pamphlets adds 16¢ per color page; duplex is included (two pages per sheet). Volume: 5 % off at 500+, 10 % at 1,000+. No piece is priced below its minimum, our cost to make and mail it plus 5¢: two-sided color, extra sheets, the volume discount and account prices all stop there, and the estimate says when it applied. Postcards from 1 piece (a $2.00 small-batch fee under 10); letters, flyers and pamphlets from 10 (fewer: POST /v1/mail); up to 10,000 per batch. The estimate is the exact amount confirm debits. Sandbox keys get the same numbers with credits_required_cents 0.",
+      "description": "Price a batch before any file exists. Per piece: printing, card stock or paper, the envelope where one is used, the address label, handling and USPS postage. First-Class: 4×6 postcard $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; 6×9 postcard $1.75 a card for 1–249, $1.55 for 250–499, $1.40 for 500–999 and $1.30 for 1,000+ (both sides in full color, at the batch's quantity; just under a break the batch costs what it would at the break); letter $1.15 (1 sheet) or $1.35 (2–3 sheets), flyer $1.15, pamphlet $1.95 (4–8 pages) or $2.75 (9–16 pages). Marketing Mail (200+ recipients, not open yet): postcards 15¢ under First-Class, letters and flyers 89¢, pamphlets $1.75. Color on letters, flyers and pamphlets adds 16¢ per color page; duplex is included (two pages per sheet). Volume on letters, flyers and pamphlets: 5 % off at 500+, 10 % at 1,000+, never below the piece's minimum, our cost to make and mail it plus 5¢; the estimate says when it applied. Postcards from 1 piece (a $2.00 small-batch fee under 10); letters, flyers and pamphlets from 10 (fewer: POST /v1/mail); up to 10,000 per batch. The estimate is the exact amount confirm debits. No subscription: prepaid credits only. Every batch is photographed twice, printed and then ready for USPS; both photos are on its page in the dashboard. Sandbox keys get the same numbers with credits_required_cents 0.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13045,7 +13197,7 @@
               "pamphlet_light",
               "pamphlet_heavy"
             ],
-            "description": "postcard_4x6, postcard_6x9, letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
+            "description": "postcard_4x6, postcard_6x9 (both sides in full color), letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
           },
           "mailing_class": {
             "type": "string",
@@ -13065,7 +13217,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 200,
-            "description": "Pages in the template PDF (1 for an image). Default 1."
+            "description": "Pages in the template PDF (1 for an image). Default 1. A postcard costs the same with or without a back of its own."
           },
           "color": {
             "type": "boolean",
@@ -13073,7 +13225,7 @@
           },
           "duplex": {
             "type": "boolean",
-            "description": "Print both sides of each sheet. Default false."
+            "description": "Print both sides of each sheet. Default false. Postcards always print on both sides."
           },
           "stock": {
             "type": "string",
@@ -13110,7 +13262,7 @@
         "properties": {
           "result": {
             "type": "object",
-            "description": "The estimate in US cents: per piece, volume discount, total, and what a live key would be charged.",
+            "description": "The estimate in US cents: per piece, volume discount, total, and what a live key would be charged. Postcards also carry price_breaks, the price at each quantity.",
             "additionalProperties": true
           }
         },
@@ -13128,7 +13280,7 @@
     },
     {
       "name": "create_batch_mail",
-      "description": "Create a batch draft from a template link and a recipient list; nothing is charged. template_url is a public https:// link to a PDF at the mail type's size, or to a PNG/JPG postcard graphic that is set on a page at that size (design 4×6 in at 300 dpi = 1200×1800 px). Recipients go inline (an array of {name, line1, line2, city, state, zip}; company accepted) or as recipients_url, a CSV link. Malformed rows and duplicates are skipped and listed, never charged. A one-page postcard gets an address side printed with the return address. Field kits, all optional: every other recipient key (or a nested fields object) is a field, printed by {{tag}} in message or qr.url (fallback: {{tag|text}}) and into PDF form fields of the same name; qr puts a code unique to each piece on it (link opens qr.url, confirm opens a one-button mailbox.bot page, verify proves the recipient gets mail at the address: a QR code plus a short code the person enters where they are signed in, your app via POST /v1/batch-mail/verify with their ref, or read back to the owner for the dashboard; set qr.url to that page and a scan opens it with the code filled in), with scans and confirmations per piece on the batch record and as batch.piece.scanned / batch.piece.confirmed webhooks (a \"ref\" key on each recipient comes back with them); stock weatherproof, one printed insert (insert_url + insert_stock) and mail_on (a date to mail on) as well. The result carries the exact price, the first recipients and any image warnings. Nothing is charged until the batch is confirmed, and a one-hour proof link shows the template and a sample address label first. Requires the current mailbox_md_version. A key that requires approval saves the draft for the account owner to pay in the dashboard. Postcards from 1 recipient (a $2.00 small-batch fee under 10); letters, flyers and pamphlets from 10; up to 10,000.",
+      "description": "Create a batch draft from a postcard_design or template link and a recipient list. Nothing is charged. template_url is a public https:// link to a PDF at the mail type's size, or to a PNG/JPG postcard graphic that is set on a page at that size (design 4×6 in at 300 dpi = 1200×1800 px). Recipients go inline (an array of {name, line1, line2, city, state, zip}; company accepted), as recipients_csv, the text of a CSV as it was given, or as recipients_url, a link to a file: Excel (.xlsx), CSV (.csv), TSV (.tsv) or text (.txt). Malformed rows and duplicates are skipped and listed, never charged. A one-page postcard gets an address side printed with the return address. Field kits, all optional: every other recipient key (or a nested fields object) is a field, printed by {{tag}} in message or qr.url (fallback: {{tag|text}}) and into PDF form fields of the same name; qr puts a code unique to each piece on it (link opens qr.url, confirm opens a one-button mailbox.bot page, verify proves the recipient gets mail at the address: a QR code plus a short code the person enters where they are signed in, your app via POST /v1/batch-mail/verify with their ref, or read back to the owner for the dashboard; set qr.url to that page and a scan opens it with the code filled in), with scans and confirmations per piece on the batch record and as batch.piece.scanned / batch.piece.confirmed webhooks (a \"ref\" key on each recipient comes back with them); stock weatherproof, one printed insert (insert_url + insert_stock) and mail_on (a date to mail on) as well. The result carries the exact price, the first recipients and any image warnings. Nothing is charged until the batch is confirmed, and a one-hour proof link shows the template and a sample address label first. Requires the current mailbox_md_version. A key that requires approval saves the draft for the account owner to pay in the dashboard. Postcards from 1 recipient (a $2.00 small-batch fee under 10); letters, flyers and pamphlets from 10; up to 10,000.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13148,7 +13300,7 @@
               "pamphlet_light",
               "pamphlet_heavy"
             ],
-            "description": "postcard_4x6, postcard_6x9, letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
+            "description": "postcard_4x6, postcard_6x9 (both sides in full color), letter (1–3 pages, 6 with duplex), flyer (1 page), pamphlet_light (4–8 pages), pamphlet_heavy (9–16 pages)."
           },
           "mailing_class": {
             "type": "string",
@@ -13158,10 +13310,114 @@
             ],
             "description": "first_class (USPS First-Class Mail, 1–5 days, forwarded and returned; the default) or marketing_mail (USPS Marketing Mail, 3–10 days, 200+ recipients; not open until the facility's USPS permit is active). The class is USPS postage, not a description of the content: USPS requires bills, statements and personal correspondence to go first_class."
           },
+          "postcard_design": {
+            "type": "object",
+            "properties": {
+              "template_id": {
+                "type": "string",
+                "enum": [
+                  "atelier",
+                  "flatwhite",
+                  "agent",
+                  "quote",
+                  "arch",
+                  "festival",
+                  "listing",
+                  "tour",
+                  "offer",
+                  "sold",
+                  "report",
+                  "windows",
+                  "patio",
+                  "roof",
+                  "service",
+                  "paint",
+                  "kitchen",
+                  "bath",
+                  "nearby",
+                  "addition",
+                  "build",
+                  "growers",
+                  "opening",
+                  "rsvp",
+                  "welcome",
+                  "friend",
+                  "home",
+                  "coast",
+                  "cafe",
+                  "garden",
+                  "thanks"
+                ]
+              },
+              "headline": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36,
+                "pattern": "^[^{}\\r\\n]*$"
+              },
+              "business": {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^[^{}\\r\\n]*$"
+              },
+              "offer": {
+                "type": "string",
+                "maxLength": 46,
+                "pattern": "^[^{}\\r\\n]*$"
+              },
+              "contact": {
+                "type": "string",
+                "maxLength": 36,
+                "pattern": "^[^{}\\r\\n]*$"
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "Navy",
+                  "Pine",
+                  "Wine",
+                  "Clay",
+                  "Ink"
+                ]
+              },
+              "photo_url": {
+                "description": "Main image. On flatwhite, the drink photo on the right.",
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*"
+              },
+              "portrait_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*",
+                "description": "Approved HTTPS JPG or PNG URL, up to 5 MB."
+              },
+              "background_url": {
+                "description": "Background photo. On flatwhite, the café interior on the left.",
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*"
+              }
+            },
+            "required": [
+              "template_id",
+              "headline"
+            ],
+            "additionalProperties": false,
+            "description": "Editable postcard front in place of template_url. Illustrations take only a headline and optional business."
+          },
           "template_url": {
             "type": "string",
             "format": "uri",
-            "description": "Public https:// link to the template (PDF, PNG or JPG, ≤10 MB). Signed cloud-storage links, CDN and GitHub raw URLs work; links that need a login, private hosts and IP addresses are refused. Required, except for a letter sent as message."
+            "description": "Public https:// link to the template (PDF, PNG or JPG, ≤10 MB). Signed cloud-storage links, CDN and GitHub raw URLs work; links that need a login, private hosts and IP addresses are refused. Optional with postcard_design or a letter sent as message."
+          },
+          "template_back_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional, postcards only: a public https:// link to the back as its own file (one page, landscape; PDF, PNG or JPG), with template_url as the front. Keep its right half clear for the address label and postage, and put the return address in the upper left. Not with message or qr, which print on the address side mailbox.bot adds."
           },
           "message": {
             "type": "string",
@@ -13242,22 +13498,52 @@
             "maxItems": 10000,
             "items": {
               "type": "object",
-              "description": "name (or company), line1 (or address), optional line2, city, state, zip. Keys are matched case-insensitively.",
+              "description": "name (or company), line1 (or address), optional line2, city, state, zip. Keys are matched case-insensitively, with the same other names a CSV header may have (street_address, apt, st, postal_code). Values are text, numbers or true/false; a nested fields object holds extra fields.",
               "additionalProperties": true
             },
-            "description": "Inline recipients, up to 10,000 (postcards from 1, other types from 10). Skipped rows are reported by position (1 = first). Send this or recipients_url, not both."
+            "description": "Inline recipients, up to 10,000 (postcards from 1, other types from 10). Skipped rows are reported by position (1 = first). One of recipients, recipients_csv and recipients_url is required."
+          },
+          "recipients_csv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000000,
+            "description": "The recipients as CSV text, header row first, exactly as in the file (columns name, address, address2, city, state, zip; other columns are fields). Up to 10,000 rows and 3 million characters; recipients_url takes a larger file. Skipped rows are reported by row number (1 = the first row under the header)."
           },
           "recipients_url": {
             "type": "string",
             "format": "uri",
-            "description": "Public https:// link to a recipients CSV (columns name, address, address2, city, state, zip; ≤5 MB). Send this or recipients, not both."
+            "description": "Public https:// link to the recipient list: Excel (.xlsx), CSV (.csv), TSV (.tsv) or text (.txt) (columns name, address, address2, city, state, zip; ≤5 MB)."
           },
           "column_map": {
             "type": "object",
-            "description": "For recipients_url only, when the CSV headers are not recognised: field (name, line1, line2, city, state, zip) → the header text in the file.",
-            "additionalProperties": {
-              "type": "string"
-            }
+            "description": "For recipients_csv and recipients_url, when the CSV headers are not recognised: field (name, line1, line2, city, state, zip) → the header text in the file; line2 \"\" when an apartment column is not this address's.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "line1": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "line2": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "city": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "zip": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "additionalProperties": false
           },
           "color": {
             "type": "boolean",
@@ -13265,7 +13551,7 @@
           },
           "duplex": {
             "type": "boolean",
-            "description": "Print both sides of each sheet. Default false."
+            "description": "Print both sides of each sheet. Default false. Postcards always print on both sides."
           },
           "mailbox_md_version": {
             "type": "number",
@@ -13273,30 +13559,37 @@
           },
           "return_name": {
             "type": "string",
-            "description": "Return name. Defaults to the account's saved return address."
+            "maxLength": 200,
+            "description": "Return name. Defaults to the account's saved return address; alone, it goes over the saved street."
           },
           "return_company": {
             "type": "string",
+            "maxLength": 200,
             "description": "Return company line."
           },
           "return_line1": {
             "type": "string",
+            "maxLength": 500,
             "description": "Return street address. Defaults to the account's saved return address."
           },
           "return_line2": {
             "type": "string",
+            "maxLength": 500,
             "description": "Return suite or unit."
           },
           "return_city": {
             "type": "string",
+            "maxLength": 80,
             "description": "Return city."
           },
           "return_state": {
             "type": "string",
-            "description": "Return state, 2 letters."
+            "maxLength": 40,
+            "description": "Return state, a code or a name (TX or Texas)."
           },
           "return_zip": {
             "type": "string",
+            "maxLength": 10,
             "description": "Return ZIP code."
           }
         },

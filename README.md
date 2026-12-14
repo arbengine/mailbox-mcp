@@ -43,9 +43,11 @@ Create an account at [mailbox.bot/signup](https://mailbox.bot/signup). A live ag
 
 Published outbound examples start at $2.00 for a 1-page USPS First-Class letter; USPS Certified Mail is $12.00 on First-Class Mail or $20.00 on Priority Mail. A dry run returns the exact price for that document, page count, service, and ZIP. That `cost_breakdown` is the price that applies.
 
+Postcards are priced by quantity, with both sides in full color, card stock and First-Class postage included. A 4×6 is $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; a 6×9 is $1.75, $1.55, $1.40 and $1.30. Under 10 cards adds $2.00 a batch. Every batch is photographed twice, printed and then ready for USPS. No subscription.
+
 ## Tools
 
-55 hosted tools. Current tools are listed first. A deprecated tool is still served and names its replacement. Live schemas: [public catalog](https://mailbox.bot/api/mcp/tools-public).
+57 hosted tools. Current tools are listed first. A deprecated tool is still served and names its replacement. Live schemas: [public catalog](https://mailbox.bot/api/mcp/tools-public).
 
 | Tool | Description |
 |---|---|
@@ -70,8 +72,10 @@ Published outbound examples start at $2.00 for a 1-page USPS First-Class letter;
 | `advance_test_outbound_mail` | Advance a sandbox outbound record through submitted, ready, mailed, and delivered. |
 | `quote_outbound_mail` | Price a letter before you have the document: mail class, pages, colour and, for FedEx, the ZIP. Needs no account. |
 | `send_text_letter` | Mail a letter written as plain text. Goes through `send_outbound_mail` with the same approval, caps and proof. |
-| `estimate_batch_mail` | Price a batch of postcards, letters, flyers or pamphlets (10 to 10,000 pieces) before any file exists. Printing and USPS postage included. |
-| `create_batch_mail` | Create a batch draft from a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by CSV link. Nothing is charged; the exact price comes back with `links.proof`. |
+| `list_postcard_templates` | Browse postcard examples by keyword, or open one by `template_id` for its editable `draft_fields`. No order and no AI call. |
+| `design_postcard` | Prepare editable postcard `draft_fields` for a template and size. An optional brief asks for suggested wording. No recipient data, saved order or charge. |
+| `estimate_batch_mail` | Price a batch of postcards (from 1 piece), letters, flyers or pamphlets (from 10), up to 10,000 pieces, before any file exists. Printing and USPS postage included. |
+| `create_batch_mail` | Create a batch draft from a `postcard_design` or a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by a link to an Excel, CSV, TSV or text file. Nothing is charged; the exact price comes back with `links.proof`. |
 | `get_batch_mail_proof` | A one-hour link to a proof PDF: the template as it prints, then the address label for one recipient at its real size, for the person who checks the batch. |
 | `confirm_batch_mail` | Pay for a draft from prepaid credits once and queue it for printing. The key's approval and daily-piece policies apply; `max_cost_cents` refuses before any debit. |
 | `get_batch_mail` | Read a batch: status, recipient summary, pricing and refunds, links, first 50 pieces. |
@@ -189,13 +193,21 @@ Price a letter before you have the document: mail class, pages, colour and, for 
 
 Mail a letter written as plain text. Goes through `send_outbound_mail` with the same approval, caps and proof.
 
+### `list_postcard_templates`
+
+Browse postcard examples by keyword, or open one by `template_id` for its editable `draft_fields`. No order and no AI call.
+
+### `design_postcard`
+
+Prepare editable postcard `draft_fields` for a template and size. An optional brief asks for suggested wording. No recipient data, saved order or charge.
+
 ### `estimate_batch_mail`
 
-Price a batch of postcards, letters, flyers or pamphlets (10 to 10,000 pieces) before any file exists. Printing and USPS postage included.
+Price a batch of postcards (from 1 piece), letters, flyers or pamphlets (from 10), up to 10,000 pieces, before any file exists. Printing and USPS postage included.
 
 ### `create_batch_mail`
 
-Create a batch draft from a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by CSV link. Nothing is charged; the exact price comes back with `links.proof`.
+Create a batch draft from a `postcard_design` or a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by a link to an Excel, CSV, TSV or text file. Nothing is charged; the exact price comes back with `links.proof`.
 
 ### `get_batch_mail_proof`
 
