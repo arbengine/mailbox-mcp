@@ -41,7 +41,7 @@ Create an account at [mailbox.bot/signup](https://mailbox.bot/signup). A live ag
 | Outbound mail and forwarded inbound context | $0/mo | Print and mail with prepaid credits. Forward scans, photos, and PDFs from an address you already control. |
 | Mailing address | $20/mo | Street address plus PMB at the Manhattan Beach, CA facility. Live now. The PMB number is assigned after USPS Form 1583 verification. |
 
-Published outbound examples start at $2.00 for a 1-page USPS First-Class letter; USPS Certified Mail is $12.00 on First-Class Mail or $20.00 on Priority Mail. A dry run returns the exact price for that document, page count, service, and ZIP. That `cost_breakdown` is the price that applies.
+Published outbound examples start at $2.00 for a 1-page USPS First-Class letter; USPS Certified Mail is $10.00 on First-Class Mail ($14.00 with an electronic return receipt) or $20.00 on Priority Mail. A letter to another country starts at $4.50. A dry run returns the exact price for that document, page count, service, and ZIP. That `cost_breakdown` is the price that applies.
 
 Postcards are priced by quantity, with both sides in full color, card stock and First-Class postage included. A 4×6 is $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; a 6×9 is $1.75, $1.55, $1.40 and $1.30. Orders start at one card, with no setup fee. Every batch is photographed twice, printed and then ready for USPS. No subscription.
 

@@ -99,23 +99,25 @@ return address.
 Mail classes (do not infer speed, tracking or proof from a name; use `dry_run` and ask before a costlier class):
 
 - `first_class` — ordinary USPS letter mail, no carrier tracking by default; a 1-page letter starts at $2.00.
-- `priority` — USPS Priority Mail with USPS Tracking, not Certified proof; exactly $14.00 for one page.
+- `priority` — USPS Priority Mail with USPS Tracking, not Certified proof; exactly $15.00 for one page.
 - `certified` — USPS Certified Mail on First-Class Mail, usually 1-5 business days: a USPS tracking number plus proof of
-  mailing and delivery; exactly $12.00 for one page.
+  mailing and delivery; exactly $10.00 for one page.
 - `certified_return_receipt` — Certified plus Electronic Return Receipt on First-Class Mail: adds who signed, the
-  delivery date and the address; exactly $20.00 for one page.
+  delivery date and the address; exactly $14.00 for one page.
 - `certified_priority` — the same USPS Certified Mail on Priority Mail, usually 1-3 business days; exactly
   $20.00 for one page. No return receipt on this one.
-- `fedex_ground` — lower-cost private-carrier tracking; FedEx Ground is a flat $18.00 for one page.
-- `fedex_express` — FedEx Express Saver, usually third business day; $7.00 below its carrier baseline
-  (`service_adjustment_cents: -700`).
-- `fedex_2day` — second business day. FedEx 2Day applies a fixed $15.00 customer-price reduction after its
-  carrier baseline (`service_adjustment_cents: -1500`).
-- `fedex_overnight` — next business day. FedEx Overnight adds a fixed $11.00 customer price adjustment
-  after its carrier baseline (`service_adjustment_cents: 1100`).
-- `delivery_signature` — optional signature on delivery for one letter (batch has none): FedEx classes `indirect` +$8.00, `direct` +$8.50, `adult` +$11.00 (21+ with ID); `priority` `direct` (USPS Signature Confirmation) +$5.00 or `adult` +$11.00; `certified`, `certified_return_receipt` and `certified_priority` `restricted` (USPS Restricted Delivery: only the addressee or their authorized agent signs) +$10.00. `first_class` has none. The fee shows as `cost_breakdown.delivery_signature_cents`.
+- `priority_express` — USPS Priority Mail Express, usually 1-3 days, PO Boxes included; exactly $45.00 for one page.
+- Outside the US, set `recipient_country` (2-letter code) and use `international_letter` ($4.50 for one page, no
+  tracking number), `international_flat` (unfolded, from $7.00, no tracking number), `international_registered`
+  ($36.00, with a Registered Mail number) or `international_registered_return_receipt` ($44.00, a signed card mailed
+  back). Papers only, up to 77 pages; a few countries are not available.
+- `fedex_2day` — second business day. FedEx 2Day is from $18.00 for one page in every zone.
+- `fedex_overnight` — next business day. FedEx Overnight is from $55.00 for one page, or $70.00 beyond
+  FedEx zone 4.
+- `fedex_ground`, `fedex_express` — no longer offered; use `fedex_2day`. Existing integrations can still send them.
+- `delivery_signature` — optional signature on delivery for one letter (batch has none): FedEx classes `indirect` +$8.50, `direct` +$8.50, `adult` +$11.00 (21+ with ID); `priority` `direct` (USPS Signature Confirmation) +$5.00 or `adult` +$11.00; `certified`, `certified_return_receipt` and `certified_priority` `restricted` (USPS Restricted Delivery: only the addressee or their authorized agent signs) +$10.00. `first_class` has none. The fee shows as `cost_breakdown.delivery_signature_cents`.
 
-FedEx Express Saver, 2Day and Overnight prices are base estimates with the adjustments above already included: the
+FedEx 2Day and Overnight prices are base estimates: the
 final price, by destination zone (distance) and page count, is shown before it's mailed (`dry_run` returns it first).
 
 Printing is $0.40/page B&W or $0.70/page color total (the $0.30/page color upgrade included); handling and postage are
@@ -129,7 +131,7 @@ is still `submitted`; a 409 means it is already printing or mailed and no refund
 Tracking: `GET /v1/mail/{id}` returns status, carrier tracking and `fulfillment_photos` (pages, envelope, receipt,
 delivery). Webhooks fire `mail.submitted`, `mail.ready`, `mail.mailed`, `mail.delivered` and failures.
 
-Batch mail: one PDF plus one CSV — `POST /v1/batch-mail/estimate`, `POST /v1/batch-mail` (draft, nothing charged),
+Batch postcards: one design plus one list (Excel or CSV; letters go one at a time) — `POST /v1/batch-mail/estimate`, `POST /v1/batch-mail` (draft, nothing charged),
 `POST /v1/batch-mail/{id}/confirm` (debits credits). Guide: https://mailbox.bot/api-docs/batch-and-postcards
 
 ## Agent mailbox (physical inbound)
