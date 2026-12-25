@@ -2,7 +2,7 @@
 
 Official hosted Model Context Protocol server for **[mailbox.bot](https://mailbox.bot)**. Production is remote Streamable HTTP at `https://mailbox.bot/api/mcp`.
 
-Agents send letters, certified mail, postcards, and document packets. mailbox.bot prints, stamps, mails, photographs, tracks, and returns proof. Agent mailboxes are live now: a real street address plus PMB at the staffed, USPS-compliant Manhattan Beach, CA facility, **$20/mo**. The PMB number is assigned after USPS Form 1583 verification. The online notary fee is waived. Outbound mail uses prepaid credits and has no monthly base fee.
+Agents send letters, certified mail, and document packets. mailbox.bot prints, stamps, mails, photographs, tracks, and returns proof. Agent mailboxes are live now: a real street address plus PMB at the staffed, USPS-compliant Manhattan Beach, CA facility, **$20/mo**. The PMB number is assigned after USPS Form 1583 verification. The online notary fee is waived. Outbound mail uses prepaid credits and has no monthly base fee.
 
 - **Website:** https://mailbox.bot
 - **Install:** https://mailbox.bot/mcp-install
@@ -43,11 +43,11 @@ Create an account at [mailbox.bot/signup](https://mailbox.bot/signup). A live ag
 
 Published outbound examples start at $2.00 for a 1-page USPS First-Class letter; USPS Certified Mail is $10.00 on First-Class Mail ($14.00 with an electronic return receipt) or $20.00 on Priority Mail. A letter to another country starts at $4.50. A dry run returns the exact price for that document, page count, service, and ZIP. That `cost_breakdown` is the price that applies.
 
-Postcards are priced by quantity, with both sides in full color, card stock and First-Class postage included. A 4×6 is $1.50 a card for 1–249, $1.35 for 250–499, $1.20 for 500–999 and $1.10 for 1,000+; a 6×9 is $1.75, $1.55, $1.40 and $1.30. Orders start at one card, with no setup fee. Every batch is photographed twice, printed and then ready for USPS. No subscription.
+Batch mail and postcards are paused while we rework them. Past batches can still be read; letters go one at a time.
 
 ## Tools
 
-57 hosted tools. Current tools are listed first. A deprecated tool is still served and names its replacement. Live schemas: [public catalog](https://mailbox.bot/api/mcp/tools-public).
+49 hosted tools. Current tools are listed first. A deprecated tool is still served and names its replacement. Live schemas: [public catalog](https://mailbox.bot/api/mcp/tools-public).
 
 | Tool | Description |
 |---|---|
@@ -72,16 +72,8 @@ Postcards are priced by quantity, with both sides in full color, card stock and 
 | `advance_test_outbound_mail` | Advance a sandbox outbound record through submitted, ready, mailed, and delivered. |
 | `quote_outbound_mail` | Price a letter before you have the document: mail class, pages, colour and, for FedEx, the ZIP. Needs no account. |
 | `send_text_letter` | Mail a letter written as plain text. Goes through `send_outbound_mail` with the same approval, caps and proof. |
-| `list_postcard_templates` | Browse postcard examples by keyword, or open one by `template_id` for its editable `draft_fields`. No order and no AI call. |
-| `design_postcard` | Prepare editable postcard `draft_fields` for a template and size. An optional brief asks for suggested wording. No recipient data, saved order or charge. |
-| `estimate_batch_mail` | Price a batch of postcards, from 1 to 10,000, before any file exists. Printing and USPS postage included. |
-| `create_batch_mail` | Create a batch draft from a `postcard_design` or a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by a link to an Excel, CSV, TSV or text file. Nothing is charged; the exact price comes back with `links.proof`. |
-| `get_batch_mail_proof` | A one-hour link to a proof PDF: the template as it prints, then the address label for one recipient at its real size, for the person who checks the batch. |
-| `confirm_batch_mail` | Pay for a draft from prepaid credits once and queue it for printing. The key's approval and daily-piece policies apply; `max_cost_cents` refuses before any debit. |
 | `get_batch_mail` | Read a batch: status, recipient summary, pricing and refunds, links, first 50 pieces. |
 | `list_batch_mail` | List the caller's batches, newest first. Sandbox keys see sandbox batches only. |
-| `cancel_batch_mail` | Cancel a batch before the facility starts; credits are refunded in full. |
-| `advance_test_batch_mail` | Sandbox only: move a batch submitted → in_progress → completed and fire `batch.completed`, as the facility would. |
 | `search_inbound_items` | Search physical mail at an assigned PMB, including saved OCR text. A sandbox key sees the account's Mojave sample letter. |
 | `get_inbound_item` | Read one inbound item: pages, actions, and current scan and forward quotes. |
 | `get_inbound_pages` | Read page text for one inbound item. |
@@ -193,30 +185,6 @@ Price a letter before you have the document: mail class, pages, colour and, for 
 
 Mail a letter written as plain text. Goes through `send_outbound_mail` with the same approval, caps and proof.
 
-### `list_postcard_templates`
-
-Browse postcard examples by keyword, or open one by `template_id` for its editable `draft_fields`. No order and no AI call.
-
-### `design_postcard`
-
-Prepare editable postcard `draft_fields` for a template and size. An optional brief asks for suggested wording. No recipient data, saved order or charge.
-
-### `estimate_batch_mail`
-
-Price a batch of postcards, from 1 to 10,000, before any file exists. Printing and USPS postage included.
-
-### `create_batch_mail`
-
-Create a batch draft from a `postcard_design` or a template link (a PDF, or a PNG/JPG postcard graphic) and recipients inline or by a link to an Excel, CSV, TSV or text file. Nothing is charged; the exact price comes back with `links.proof`.
-
-### `get_batch_mail_proof`
-
-A one-hour link to a proof PDF: the template as it prints, then the address label for one recipient at its real size, for the person who checks the batch.
-
-### `confirm_batch_mail`
-
-Pay for a draft from prepaid credits once and queue it for printing. The key's approval and daily-piece policies apply; `max_cost_cents` refuses before any debit.
-
 ### `get_batch_mail`
 
 Read a batch: status, recipient summary, pricing and refunds, links, first 50 pieces.
@@ -224,14 +192,6 @@ Read a batch: status, recipient summary, pricing and refunds, links, first 50 pi
 ### `list_batch_mail`
 
 List the caller's batches, newest first. Sandbox keys see sandbox batches only.
-
-### `cancel_batch_mail`
-
-Cancel a batch before the facility starts; credits are refunded in full.
-
-### `advance_test_batch_mail`
-
-Sandbox only: move a batch submitted → in_progress → completed and fire `batch.completed`, as the facility would.
 
 ### `search_inbound_items`
 
